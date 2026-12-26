@@ -1,0 +1,61 @@
+/* Hallmark · shape: title sequence, then pinned scenes · genre: atmospheric · theme: custom · job: hire · idea: "A name with the work running inside its letters, and a door through one of them" · vibe: "opening credits, bold, curious, exact"
+ * paper: oklch(15% 0.012 50) · accent: one colour world per project · display: Rethink Sans, name in drawn letters · body: Rethink Sans · hero: the name edge to edge with live scenes clipped inside · nav: three contact links, no rule · footer: contact line · imagery: the product, recorded data · signature: scrolling flies through the letter I into the first project
+ * axes: dark/grotesk-sans/chromatic-multi · posture: colour blocks · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R3 V5 · weakest: R, six scenes compete; one colour and one sentence each keeps them apart */
+@import url("./tokens.css");
+@import url("./base.css");
+
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
+.track { position: relative; height: 340svh; margin-top: -100svh; }
+.track:first-child { margin-top: 0; height: 620svh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--ground); color: var(--on); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage .container { position: relative; height: 100%; }
+.dusk { --ground: var(--color-dusk-1); --on: var(--color-light); }
+.forge { --ground: var(--color-forge); --on: var(--color-dark); }
+.spectra { --ground: var(--color-spectra); --on: var(--color-light); }
+.field { --ground: var(--color-field); --on: var(--color-dark); }
+.dispatch { --ground: var(--color-dispatch); --on: var(--color-light); }
+.dispatch .go { background: var(--color-jam); color: var(--color-dark); }
+
+/* the opening */
+#open { background: var(--color-paper); }
+.intro { position: absolute; inset: 0; }
+.links { position: absolute; inset: var(--space-lg) var(--gutter) auto auto; display: flex; gap: var(--space-lg); }
+.links a, .ends a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; }
+.hook { position: absolute; max-width: 30rem; }
+.hook p:first-child { font-size: var(--text-hook); font-weight: 700; line-height: 1.04; letter-spacing: -0.03em; }
+.hook p + p { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-md); line-height: 1.5; max-width: 44ch; }
+
+/* a project scene */
+.say { position: absolute; inset-block-start: 50%; inset-inline-start: var(--gutter); width: min(31rem, 40%); transform: translateY(-50%); }
+.say h2 { font-size: var(--text-section); }
+.say p { margin-top: var(--space-lg); font-size: var(--text-lg); line-height: 1.42; max-width: 32ch; }
+.fact { margin-top: var(--space-xl); min-height: 5.6rem; font-variant-numeric: tabular-nums; }
+.fact b { display: block; font-size: var(--text-hook); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.fact span { display: block; margin-top: var(--space-xs); font-size: var(--text-md); max-width: 44ch; text-wrap: balance; }
+.go { margin-top: var(--space-lg); display: inline-flex; align-items: center; min-height: 48px; padding-inline: var(--space-lg); background: var(--on); color: var(--ground); border-radius: var(--radius-control); font-weight: 600; text-decoration: none; transition: transform var(--dur-micro) var(--ease-out); }
+.go:hover { transform: translateY(-1px); }
+.go:active { transform: none; }
+.stage :focus-visible { outline-color: var(--on); }
+.soon { margin-top: var(--space-lg); font-weight: 600; }
+
+/* the rest */
+.rest { position: relative; margin-top: -100svh; min-height: 100svh; border-top: 1px solid var(--color-rule); background: var(--color-paper); padding-block: var(--space-4xl) var(--space-3xl); }
+.rest h2 { font-size: var(--text-section); max-width: 14ch; }
+.more { list-style: none; margin: var(--space-2xl) 0 0; padding: 0; }
+.more a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg); align-items: baseline; padding-block: var(--space-lg); border-top: 1px solid var(--color-rule); text-decoration: none; }
+.more b { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.more span { color: var(--color-ink-2); font-size: var(--text-lg); line-height: 1.4; }
+.more a:hover b { color: var(--color-accent); }
+.ends { margin-top: var(--space-3xl); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); align-items: baseline; font-size: var(--text-xl); }
+
+@media (max-width: 60rem) {
+  .links { gap: var(--space-md); inset-block-start: var(--space-xs); }
+  .hook { max-width: none; inset-inline: var(--gutter); }
+  .say { inset-block-start: var(--space-xl); width: auto; inset-inline-end: var(--gutter); transform: none; }
+  .say p { margin-top: var(--space-sm); max-width: 40ch; }
+  .fact { margin-top: var(--space-md); min-height: 0; }
+  .go, .soon { margin-top: var(--space-md); }
+  .more a { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+}
