@@ -13,8 +13,8 @@
   // What plays in each letter: the scene, how large the subject is against the letter, and its offset.
   const F = (s, dx = 0, dy = 0) => ({ s, dx, dy });
   const cast = [
-    [['launch', F(1.25, 0, 0.12), 0], ['forge', F(1.15), 0.2], ['spectra', F(1.1, 0.045, 0.08)], ['walk', F(0.6, 0, 0.2)], ['field', F(1.5, 0.1, 0.12)], ['dispatch', F(1.5, -0.25, 0)], ['launch', F(1.9, 0, 0.42), 30]],
-    [['field', F(1.35, 0, 0.1)], ['dispatch', F(1.7, 0.1, -0.05)], ['forge', F(1.3), 1], ['door'], ['spectra', F(0.95, 0, 0.08)]],
+    [['launch', F(1.25, 0, 0.12), 0], ['temper', F(1.15), 0.2], ['spectra', F(1.1, 0.045, 0.08)], ['walk', F(0.6, 0, 0.2)], ['field', F(1.5, 0.1, 0.12)], ['dispatch', F(1.5, -0.25, 0)], ['launch', F(1.9, 0, 0.42), 30]],
+    [['field', F(1.35, 0, 0.1)], ['dispatch', F(1.7, 0.1, -0.05)], ['temper', F(1.3), 1], ['door'], ['spectra', F(0.95, 0, 0.08)]],
   ];
   const phone = () => innerWidth <= 960, stages = [...document.querySelectorAll('.track')].map((el) => ({ el, name: el.dataset.scene, box: el.querySelector('.stage'), c: el.querySelector('canvas'), x: el.querySelector('canvas').getContext('2d'), say: el.querySelector('.say'), fact: el.querySelector('[data-fact]'), note: el.querySelector('[data-note]') }));
   const intro = document.getElementById('intro'), hook = document.getElementById('hook'), first = document.getElementById('first'), back = document.createElement('canvas'), bx = back.getContext('2d');
@@ -33,7 +33,7 @@
   function scene(c, ch, box, f, t) {
     const at = { cx: box.x + box.w / 2 + f[1].dx * box.h, cy: box.y + box.h / 2 + f[1].dy * box.h, s: f[1].s * box.h };
     if (f[0] === 'launch') S.launch(c, box, at, t + f[2], f[2]); else if (f[0] === 'walk') S.walk(c, box, at, t);
-    else if (f[0] === 'forge') S.forge(c, box, at, t, f[2] === 1 ? 0.5 + 0.5 * Math.sin(t * 0.8) : 0.08, d);
+    else if (f[0] === 'temper') S.temper(c, box, at, t, f[2] === 1 ? 0.5 + 0.5 * Math.sin(t * 0.8) : 0.08, d);
     else if (f[0] === 'spectra') S.spectra(c, box, at, t, 0.62); else if (f[0] === 'field') S.field(c, box, at, t, 1); else S.dispatch(c, box, at, t, 0.2);
   }
   // Scroll 0 to 1 moves the letter I until it is the whole screen.
@@ -61,12 +61,13 @@
     intro.style.opacity = out; intro.style.visibility = out < 0.02 ? 'hidden' : ''; first.style.opacity = into; first.style.visibility = into < 0.02 ? 'hidden' : '';
     set(s, info.side ? `${info.landed} of 100 landed` : '0 of 100 landed', info.side ? 'after training, on flights it had never seen' : 'before training: the same 100 flights');
   }
+  const words = (s) => { const o = s.box.getBoundingClientRect(), r = s.say.getBoundingClientRect(); return { left: r.left - o.left, right: r.right - o.left, top: r.top - o.top, bottom: r.bottom - o.top }; };
   const set = (s, a, b) => { if (s.fact.textContent !== a) s.fact.textContent = a; if (b && s.note.textContent !== b) s.note.textContent = b; };
   const paper = getComputedStyle(document.documentElement).getPropertyValue('--color-paper').trim();
   function draw(s, p, t) {
     if (s.name === 'open') return title(s, p, t);
     const c = s.x, b = { x: 0, y: 0, w, h }, f = focus(); c.setTransform(d, 0, 0, d, 0, 0);
-    if (s.name === 'forge') { const open = span(p, 0.22, 0.6) - span(p, 0.74, 0.95); S.forge(c, b, { ...f, s: f.s * (phone() ? 0.98 : 1.04) }, t, open, d, 0.5 + p * 4.2 + t * 0.12); }
+    if (s.name === 'temper') { const open = span(p, 0.22, 0.6) - span(p, 0.74, 0.95); S.temper(c, b, { ...f, s: f.s * (phone() ? 0.98 : 1.04) }, t, open, d, 0.5 + p * 4.2 + t * 0.12, words(s)); }
     if (s.name === 'spectra') { S.spectra(c, b, f, t, p, true); p < 0.56 ? set(s, `${Math.min(7, Math.max(0, Math.round((p - 0.05) / 0.05)))} clues collected`, 'from a real outage I caused on AWS') : p < 0.74 ? set(s, '4 of 7 clues agree', 'a bad release was using up the database') : set(s, 'Errors: 100% to 0%', 'after I approved the rollback'); }
     if (s.name === 'field') S.field(c, b, f, t, p * 1.25);
     if (s.name === 'dispatch') { S.dispatch(c, b, phone() ? f : { ...f, cx: f.cx + w * 0.045, s: f.s * 0.9 }, t, p, true); p < 0.6 ? set(s, '17.8 seconds', 'to the first word: too many requests, one GPU') : set(s, '0.75 seconds', 'to the first word, once a second GPU joined'); }

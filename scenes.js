@@ -2,7 +2,7 @@
 // paint(c, box, focus, t, p): box is {x,y,w,h}, focus is {cx,cy,s} (where the subject sits and how big), t is seconds, p is 0 to 1 through the scene.
 window.SCENES = (() => {
   const css = getComputedStyle(document.documentElement), V = (n) => css.getPropertyValue('--color-' + n).trim();
-  const K = {}; for (const n of ['dusk-1', 'dusk-2', 'dusk-3', 'burn', 'coast', 'miss', 'fin', 'lilac', 'leg', 'body', 'forge', 'forge-part', 'forge-line', 'spectra', 'spectra-line', 'spectra-hit', 'spectra-dim', 'field', 'ready', 'weak', 'plain', 'field-line', 'dispatch', 'slate', 'mesh', 'ice', 'gpu', 'gpu-top', 'jam', 'light', 'dark']) K[n] = V(n);
+  const K = {}; for (const n of ['dusk-1', 'dusk-2', 'dusk-3', 'burn', 'coast', 'miss', 'fin', 'lilac', 'leg', 'body', 'temper', 'nebula', 'night', 'star', 'steel', 'straw', 'seam', 'spectra', 'spectra-line', 'spectra-hit', 'spectra-dim', 'field', 'ready', 'weak', 'plain', 'field-line', 'dispatch', 'slate', 'mesh', 'ice', 'gpu', 'gpu-top', 'jam', 'light', 'dark']) K[n] = V(n);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u, ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, span = (p, a, b) => ease((p - a) / (b - a));
   const bytes = (s) => Uint8Array.from(atob(s), (q) => q.charCodeAt(0));
 
@@ -73,7 +73,7 @@ window.SCENES = (() => {
     W.M.forEach((m, j) => { if (j % 2) return; const o = P(m[1]); c.beginPath(); c.arc(o[0], o[1], k * 0.1, 0, 7); c.fill(); });
   }
 
-  /* ---- forge: the real camera mount, drawn from its CAD geometry ---- */
+  /* ---- temper: the real camera mount, drawn from its CAD geometry ---- */
   const glc = document.createElement('canvas'), gl = glc.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }); let prog, model;
   const rgb = (n) => { const q = document.createElement('canvas'); q.width = q.height = 1; const g = q.getContext('2d'); g.fillStyle = K[n]; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
   if (gl) {
@@ -87,22 +87,30 @@ window.SCENES = (() => {
       const v = Float32Array.from(new Int16Array(bytes(o.tri).buffer), (q) => q / 100), e = Float32Array.from(new Int16Array(bytes(o.edge).buffer), (q) => q / 100), face = [], by = {};
       for (let i = 0; i < v.length; i += 9) { const a = [v[i + 3] - v[i], v[i + 4] - v[i + 1], v[i + 5] - v[i + 2]], b = [v[i + 6] - v[i], v[i + 7] - v[i + 1], v[i + 8] - v[i + 2]], n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1, u = n.map((q) => q / l); face.push(u); for (let j = 0; j < 9; j += 3) { const key = v[i + j] + ',' + v[i + j + 1] + ',' + v[i + j + 2]; (by[key] = by[key] || []).push(u); } }
       const N = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) { const u = face[Math.floor(i / 9)], s = [0, 0, 0]; for (const w of by[v[i] + ',' + v[i + 1] + ',' + v[i + 2]]) if (w[0] * u[0] + w[1] * u[1] + w[2] * u[2] > 0.8) { s[0] += w[0]; s[1] += w[1]; s[2] += w[2]; } N.set(s, i); }
-      return { move: o.move, tri: buf(v), nor: buf(N), n: v.length / 3, edge: buf(e), m: e.length / 3 };
+      return { gold: o.name === 'pin' || o.name === 'knob', move: o.move, tri: buf(v), nor: buf(N), n: v.length / 3, edge: buf(e), m: e.length / 3 };
     });
-    prog.part = rgb('forge-part'); prog.line = rgb('forge-line');
+    prog.steel = rgb('steel'); prog.straw = rgb('straw'); prog.line = rgb('seam');
   }
   function mount(size, d, spin, open, lift = 0.42) {
     const px = Math.max(2, Math.round(size * d)); if (glc.width !== px) glc.width = glc.height = px;
     const U = prog.U, z = 1 / mix(50, 74, open); gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enableVertexAttribArray(prog.a);
-    gl.uniform4f(U.turn, Math.cos(spin), Math.sin(spin), Math.cos(lift), Math.sin(lift)); gl.uniform3f(U.view, z, z, mix(35, 62, open)); gl.uniform3fv(U.ink, prog.part); gl.uniform3fv(U.shade, prog.line);
+    gl.uniform4f(U.turn, Math.cos(spin), Math.sin(spin), Math.cos(lift), Math.sin(lift)); gl.uniform3f(U.view, z, z, mix(35, 62, open)); gl.uniform3fv(U.shade, prog.line);
     model.forEach((m) => {
-      gl.uniform3f(U.move, ...m.move.map((q) => q * open)); gl.uniform1f(U.line, 0); gl.uniform1f(U.push, 0); gl.enableVertexAttribArray(prog.n);
+      gl.uniform3f(U.move, ...m.move.map((q) => q * open)); gl.uniform3fv(U.ink, m.gold ? prog.straw : prog.steel); gl.uniform1f(U.line, 0); gl.uniform1f(U.push, 0); gl.enableVertexAttribArray(prog.n);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.tri); gl.vertexAttribPointer(prog.a, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, m.nor); gl.vertexAttribPointer(prog.n, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, m.n);
       gl.disableVertexAttribArray(prog.n); gl.uniform1f(U.line, 1); gl.uniform1f(U.push, 0.004); gl.bindBuffer(gl.ARRAY_BUFFER, m.edge); gl.vertexAttribPointer(prog.a, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, m.m);
     });
     return glc;
   }
-  function forge(c, b, f, t, open, d, spin = t * 0.5) { c.fillStyle = K.forge; c.fillRect(b.x, b.y, b.w, b.h); if (gl) c.drawImage(mount(f.s, d, spin, open), f.cx - f.s / 2, f.cy - f.s / 2, f.s, f.s); }
+  // The night sky behind it: the same stars every time, more of them in a bigger box, none behind the words.
+  const stars = Array.from({ length: 260 }, (_, i) => { const r = (k) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); }; return [r(12.9898), r(78.233), 0.5 + r(37.719) ** 6 * 1.3, 0.35 + r(93.989) * 0.6]; });
+  function sky(c, b, quiet) {
+    const long = Math.max(b.w, b.h), glow = (x, y, r, col, a) => { const g = c.createRadialGradient(b.x + b.w * x, b.y + b.h * y, 0, b.x + b.w * x, b.y + b.h * y, long * r); g.addColorStop(0, K[col]); g.addColorStop(1, 'transparent'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(b.x, b.y, b.w, b.h); };
+    c.fillStyle = K.temper; c.fillRect(b.x, b.y, b.w, b.h); glow(0.28, 0.72, 0.5, 'nebula', 0.75); glow(0.8, 0.3, 0.42, 'nebula', 0.5); glow(1, 1, 0.6, 'night', 0.7); glow(0.05, 0, 0.5, 'night', 0.7);
+    c.fillStyle = K.star; for (const [x, y, r, a] of stars.slice(0, Math.min(260, Math.round(b.w * b.h / 900)))) { const sx = b.x + x * b.w, sy = b.y + y * b.h; if (quiet && sx > quiet.left - 8 && sx < quiet.right + 8 && sy > quiet.top - 8 && sy < quiet.bottom + 8) continue; c.globalAlpha = a; c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function temper(c, b, f, t, open, d, spin = t * 0.5, quiet = null) { sky(c, b, quiet); if (gl) c.drawImage(mount(f.s, d, spin, open), f.cx - f.s / 2, f.cy - f.s / 2, f.s, f.s); }
 
   /* ---- spectra: seven clues from a recorded investigation; four of them back the verdict ---- */
   const CLUES = ['Pods', 'Events', 'Logs', 'Memory', 'Errors', 'Releases', 'Database'], CITED = [2, 4, 5, 6], ERR = [1, 0.774, 0.256, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -146,5 +154,5 @@ window.SCENES = (() => {
     const box = (x, y, g) => { const s = 0.105, up = 0.13, lo = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([i, j]) => P(x + i, y + j)), z = Math.max(...lo.map((q) => q[1])) - 0, hi = lo.map((q) => [q[0], q[1] - up * R * g]); c.globalAlpha = g; c.lineWidth = Math.max(1, f.s * 0.003); c.fillStyle = K.gpu; c.beginPath(); for (const q of [lo[0], lo[1], hi[1], hi[2], hi[3], hi[0]]) c.lineTo(...q); c.fill(); for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0]]) { c.beginPath(); c.moveTo(...lo[i]); c.lineTo(...lo[j]); c.lineTo(...hi[j]); c.lineTo(...hi[i]); c.fill(); } c.fillStyle = K['gpu-top']; c.strokeStyle = K.ice; c.beginPath(); hi.forEach((q) => c.lineTo(...q)); c.closePath(); c.fill(); c.stroke(); c.globalAlpha = 1; };
     if (two > 0.01) box(0.42, -0.56, two); box(0.52, 0.02, 1);
   }
-  return { K, clamp, mix, ease, span, dusk, launch, flights, walk, forge, spectra, field, dispatch };
+  return { K, clamp, mix, ease, span, dusk, launch, flights, walk, temper, spectra, field, dispatch };
 })();

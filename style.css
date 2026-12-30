@@ -12,7 +12,8 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stage .container { position: relative; height: 100%; }
 .dusk { --ground: var(--color-dusk-1); --on: var(--color-light); }
-.forge { --ground: var(--color-forge); --on: var(--color-dark); }
+.temper { --ground: var(--color-temper); --on: var(--color-light); }
+.temper .go { background: var(--color-straw); color: var(--color-dark); }
 .spectra { --ground: var(--color-spectra); --on: var(--color-light); }
 .field { --ground: var(--color-field); --on: var(--color-dark); }
 .dispatch { --ground: var(--color-dispatch); --on: var(--color-light); }
@@ -38,7 +39,6 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
 .go:hover { transform: translateY(-1px); }
 .go:active { transform: none; }
 .stage :focus-visible { outline-color: var(--on); }
-.soon { margin-top: var(--space-lg); font-weight: 600; }
 
 /* the rest */
 .rest { position: relative; margin-top: -100svh; min-height: 100svh; border-top: 1px solid var(--color-rule); background: var(--color-paper); padding-block: var(--space-4xl) var(--space-3xl); }
@@ -56,6 +56,6 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
   .say { inset-block-start: var(--space-xl); width: auto; inset-inline-end: var(--gutter); transform: none; }
   .say p { margin-top: var(--space-sm); max-width: 40ch; }
   .fact { margin-top: var(--space-md); min-height: 0; }
-  .go, .soon { margin-top: var(--space-md); }
+  .go { margin-top: var(--space-md); }
   .more a { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 }
